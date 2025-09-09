@@ -20,7 +20,7 @@
 
 以上两种API都提供一些钩子接口，它们可以用来替换那些之前用软件来实现的密码学服务。这个特性可以利用TPM基于硬件的密码服务接口来抵御软件攻击。在window上，使用CAPI和PKCS接口的此类密码服务供应商都有。比如，SecurityInnovation，WaveSystems，Infineon和Lenovo都有类似的实现。这种密码服务通常是和计算机供应商绑定在一起的。值得注意的是，Infineon的CSP可以检测系统中可以使用他们服务的应用，从而让用户通过它们的服务来使用TPM。在其他的操作系统上，比如Linux，BSD，MAC OS，Solaris，PKCS#11实现了使用TPM产生公钥和随机数。并且这些实现是免费的。另外，一些公司也实现了中间件来用于构建基于TPM的密码服务，比如Charismathics。
 
-使用上述旧的接口（PKCS#11和MS CAPI）的问题是只能使用TPM的基础功能，比如说密钥生成和签名功能。所以想要利用TPM来做计算机系统健康状态认证或者米密钥迁移的软件就不能使用这些中间件。这客观上促成了TSS（TCG software stack）规范的产生。IBM开发了一个叫做TrouSerS的开源TSS实现，后来来自意大利Politecnico di Torino大学将它移植到windows平台上。当前TSS仅仅支持TPM1.2，针对TPM2.0的更新正在紧张开发中。（到2017的版本已经比较成熟了）
+使用上述旧的接口（PKCS#11和MS CAPI）的问题是只能使用TPM的基础功能，比如说密钥生成和签名功能。所以想要利用TPM来做计算机系统健康状态认证或者密钥迁移的软件就不能使用这些中间件。这客观上促成了TSS（TCG software stack）规范的产生。IBM开发了一个叫做TrouSerS的开源TSS实现，后来来自意大利Politecnico di Torino大学将它移植到windows平台上。当前TSS仅仅支持TPM1.2，针对TPM2.0的更新正在紧张开发中。（到2017的版本已经比较成熟了）
 
 相较于JAVA，TSS软件库更适合用C语言开发。因此，MIT的一些研究者开发了JAVA版本的TPM应用接口。（官网上溜了一圈，github上简单看了看，感觉好久没更新了）。
 
@@ -79,26 +79,26 @@ windows 8还进一步提取了TPM中与智能卡相似的功能，并将它们�
 虽然微软的TBS开始时仅仅有基础的TPM应用接口，但是随着它的不断完善，最后很可能成为编写TPM应用的好帮手。TBS相关的最大新闻来自Windows8，此时它抽象出了TPM1.2和TPM2.0的不同，从而使所有相关的API都能兼容两种设备。这对于目前仅仅支持TPM1.2功能的应用来说非常有用。同时微软也发布了可以直接向TPM设备发送命令的TSS.net，当前它还没有用于TPM2.0新功能的高层次接口。
 
 ## TSS.net和TSS.C++
-windows8和TPM2.0规范发布时还没有TPM编程标准。微软为了填补这个空缺开发了TSS.net和TSS。C++这两个开源软件库，程序员可以使用它们开发比CNG和虚拟智能卡更复杂的TPM应用软件。
+Windows 8和TPM2.0规范发布时还没有TPM编程标准。微软为了填补这个空缺开发了TSS.net和TSS.C++这两个开源软件库，程序员可以使用它们开发比CNG和虚拟智能卡更复杂的TPM应用软件。
 
 TSS.net和TSS.C++分别为托管代码和本地代码提供了一层简单的封装。并且它们都支持应用使用TPM设备（通过TBS）或者TPM模拟器（通过TCP/IP连接）。尽管TSS.net和TSS.C++相对来说算是底层软件库，但是它们的开发人员也不断努力让编写TPM应用程序变得简单。比方说下面就是一个通过TPM获取随机数的例子：
-```
+```cpp
 void GetRandomTbs()
 {
-// Create a TpmDevice object and attach it to the TPM. Here you
-// use the Windows TPM Base Services OS interface.
-TpmTbsDevice device;
-if (!device.Connect()) {
-cerr << "Could not connect to the TPM device";
-return;
-}
-// Create a Tpm2 object "on top" of the device.
-Tpm2 tpm(device);
-// Get 20 bytes of random data from
-std::vector<BYTE> rand = tpm.GetRandom(20);
-// Print it out.
-cout << "Random bytes: " << rand << endl;
-return;
+    // Create a TpmDevice object and attach it to the TPM. Here you
+    // use the Windows TPM Base Services OS interface.
+    TpmTbsDevice device;
+    if (!device.Connect()) {
+    cerr << "Could not connect to the TPM device";
+    return;
+    }
+    // Create a Tpm2 object "on top" of the device.
+    Tpm2 tpm(device);
+    // Get 20 bytes of random data from
+    std::vector<BYTE> rand = tpm.GetRandom(20);
+    // Print it out.
+    cout << "Random bytes: " << rand << endl;
+    return;
 }
 
 ```
